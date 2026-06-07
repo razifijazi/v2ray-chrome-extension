@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 380px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e1e3a;
+    }
+    .header h1 { font-size: 15px; font-weight: 600; color: #fff; }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #444; transition: all 0.3s;
+    }
+    .status-dot.connected { background: #00e676; box-shadow: 0 0 8px #00e67660; }
+    .status-dot.error { background: #ff5252; box-shadow: 0 0 8px #ff525260; }
+    .status-dot.connecting { background: #ffab00; box-shadow: 0 0 8px #ffab0060; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 10px; font-weight: 600; margin-left: auto;
+    }
+    .badge-green { background: #00e67620; color: #00e676; }
+    .badge-red { background: #ff525220; color: #ff5252; }
+    .badge-yellow { background: #ffab0020; color: #ffab00; }
+    .section { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 11px; color: #666;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%; height: 64px; background: #16162a;
+      border: 1px solid #2a2a4a; border-radius: 8px; color: #e0e0e0;
+      padding: 10px; font-size: 11px; font-family: 'Consolas', monospace;
+      resize: vertical; outline: none; transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: #7c4dff; }
+    textarea::placeholder { color: #333; }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: #16162a; border: 1px solid #2a2a4a;
+      border-radius: 8px; color: #e0e0e0; padding: 10px;
+      font-size: 13px; outline: none; transition: border-color 0.2s;
+    }
+    input:focus { border-color: #7c4dff; }
+    .row { display: flex; gap: 10px; }
+    .row .section { flex: 1; }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-connect {
+      background: linear-gradient(135deg, #7c4dff, #448aff); color: #fff;
+    }
+    .btn-connect:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-connect.active {
+      background: linear-gradient(135deg, #d50000, #b71c1c);
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .parsed-info {
+      background: #16162a; border: 1px solid #2a2a4a; border-radius: 8px;
+      padding: 10px; font-size: 11px; margin-top: 8px; display: none;
+    }
+    .parsed-info .field { display: flex; justify-content: space-between; padding: 2px 0; }
+    .parsed-info .field .key { color: #555; }
+    .parsed-info .field .val { color: #999; font-family: monospace; font-size: 10px; }
+    .profiles-list { max-height: 150px; overflow-y: auto; }
+    .profile-item {
+      background: #16162a; border: 1px solid #2a2a4a; border-radius: 6px;
+      padding: 8px 10px; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .profile-item:hover { border-color: #7c4dff40; }
+    .profile-item.active { border-color: #7c4dff; background: #1a1a35; }
+    .profile-item .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #333; flex-shrink: 0;
+    }
+    .profile-item .dot.active { background: #00e676; }
+    .profile-item .info { flex: 1; min-width: 0; }
+    .profile-item .name { color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-item .server { color: #555; font-size: 10px; font-family: monospace; }
+    .profile-item .port { color: #666; font-family: monospace; font-size: 11px; }
+    .profile-item .del-btn {
+      background: none; border: none; color: #444; cursor: pointer;
+      font-size: 14px; padding: 0 4px; transition: color 0.2s;
+    }
+    .profile-item .del-btn:hover { color: #ff5252; }
+    .info-box {
+      background: #16162a; border-radius: 8px; padding: 10px;
+      font-size: 11px; color: #555; line-height: 1.6;
+    }
+    .info-box strong { color: #777; }
+    .footer { text-align: center; font-size: 10px; color: #333; margin-top: 12px; }
+    .native-status {
+      font-size: 10px; padding: 4px 8px; border-radius: 4px;
+      margin-bottom: 12px; display: none; text-align: center;
+    }
+    .native-status.error { display: block; background: #ff525215; color: #ff5252; border: 1px solid #ff525230; }
+    .native-status.ok { display: block; background: #00e67615; color: #00e676; border: 1px solid #00e67630; }
+    .error-msg {
+      font-size: 11px; padding: 6px 10px; border-radius: 6px;
+      margin-bottom: 10px; display: none; background: #ff525215;
+      color: #ff5252; border: 1px solid #ff525230; word-break: break-all;
+    }
+    .tab-bar { display: flex; gap: 0; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 8px; text-align: center; font-size: 11px;
+      color: #555; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .tab.active { color: #7c4dff; border-bottom-color: #7c4dff; }
+    .tab:hover { color: #999; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .traffic-box {
+      background: #16162a; border: 1px solid #2a2a4a; border-radius: 8px;
+      padding: 14px; text-align: center;
+    }
+    .traffic-row { display: flex; justify-content: space-around; align-items: center; }
+    .traffic-item { flex: 1; }
+    .traffic-label { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .traffic-value { font-size: 20px; font-weight: 700; font-family: 'Consolas', monospace; }
+    .traffic-value.up { color: #7c4dff; }
+    .traffic-value.down { color: #00e676; }
+    .traffic-speed { font-size: 11px; color: #444; font-family: monospace; margin-top: 2px; }
+    .traffic-divider { width: 1px; height: 40px; background: #2a2a4a; }
+    .traffic-bar { display: flex; height: 4px; border-radius: 2px; background: #1a1a30; margin-top: 12px; overflow: hidden; gap: 2px; }
+    .traffic-bar-up { height: 100%; background: #7c4dff; border-radius: 2px; transition: width 0.3s; min-width: 1px; }
+    .traffic-bar-down { height: 100%; background: #00e676; border-radius: 2px; transition: width 0.3s; min-width: 1px; }
+    .profile-item .conn-btn {
+      background: none; border: 1px solid #7c4dff40; color: #7c4dff;
+      border-radius: 4px; padding: 2px 8px; font-size: 10px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .profile-item .conn-btn:hover { background: #7c4dff20; border-color: #7c4dff; }
+    .profile-item .conn-btn.connected { background: #00e67620; color: #00e676; border-color: #00e67640; }
+    .btn-add {
+      background: linear-gradient(135deg, #1e1e3a, #2a2a4a); color: #7c4dff;
+      border: 1px solid #7c4dff40;
+    }
+    .btn-add:hover { background: #7c4dff20; border-color: #7c4dff; transform: translateY(-1px); }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; }
+    .btn-row .btn-connect { flex: 1.3; }
+    .saved-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #00e676; color: #000; padding: 6px 16px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none; z-index: 99;
+    }
+    .saved-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="status-dot" id="statusDot"></div>
+    <h1>V2Ray Proxy Manager</h1>
+    <span class="badge badge-red" id="statusBadge">OFF</span>
+  </div>
+
+  <div class="native-status" id="nativeStatus"></div>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="tab-bar">
+    <div class="tab active" data-tab="connect">Connect</div>
+    <div class="tab" data-tab="profiles">Profiles</div>
+  </div>
+
+  <!-- CONNECT TAB -->
+  <div class="tab-content active" id="tab-connect">
+    <div class="section">
+      <label>Paste VMess / VLESS / Trojan Link</label>
+      <textarea id="vmessInput" placeholder="vmess://ew0KICAidiI6ICIyIi..."></textarea>
+      <div class="parsed-info" id="parsedInfo">
+        <div class="field"><span class="key">Name</span><span class="val" id="pName">-</span></div>
+        <div class="field"><span class="key">Server</span><span class="val" id="pServer">-</span></div>
+        <div class="field"><span class="key">Port</span><span class="val" id="pPort">-</span></div>
+        <div class="field"><span class="key">Protocol</span><span class="val" id="pProto">-</span></div>
+        <div class="field"><span class="key">Network</span><span class="val" id="pNet">-</span></div>
+        <div class="field"><span class="key">TLS</span><span class="val" id="pTls">-</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Local SOCKS5 Port</label>
+      <input type="number" id="portInput" value="10801" min="1024" max="65535">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-add" id="addBtn">+ Add to Profiles</button>
+      <button class="btn btn-connect" id="connectBtn">Connect</button>
+    </div>
+
+    <!-- Traffic Monitor (inline) -->
+    <div class="traffic-box" id="trafficBox" style="margin-top:12px; display:none;">
+      <div class="traffic-row">
+        <div class="traffic-item">
+          <div class="traffic-label">Upload</div>
+          <div class="traffic-value up" id="trafficUp">0 B</div>
+          <div class="traffic-speed" id="trafficUpSpeed">0 B/s</div>
+        </div>
+        <div class="traffic-divider"></div>
+        <div class="traffic-item">
+          <div class="traffic-label">Download</div>
+          <div class="traffic-value down" id="trafficDown">0 B</div>
+          <div class="traffic-speed" id="trafficDownSpeed">0 B/s</div>
+        </div>
+      </div>
+      <div class="traffic-bar">
+        <div class="traffic-bar-up" id="trafficBarUp"></div>
+        <div class="traffic-bar-down" id="trafficBarDown"></div>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top:12px; line-height:1.8;">
+      <strong>How it works:</strong><br>
+      1. Paste vmess/vless/trojan link<br>
+      2. Click <span style="color:#7c4dff;">+ Add to Profiles</span> to save, or <span style="color:#fff;">Connect</span> to connect directly<br>
+      3. Manage saved profiles in the <span style="color:#7c4dff;">Profiles</span> tab<br><br>
+      <strong>Multi-profile ports:</strong><br>
+      <span style="color:#7c4dff;">Profile 1</span> = 10801 &nbsp;
+      <span style="color:#7c4dff;">Profile 2</span> = 10803 &nbsp;
+      <span style="color:#7c4dff;">Profile 3</span> = 10805 &nbsp;
+      <span style="color:#7c4dff;">Profile 4</span> = 10807
+    </div>
+
+    <div class="saved-toast" id="savedToast">Saved to profiles!</div>
+  </div>
+
+  <!-- PROFILES TAB -->
+  <div class="tab-content" id="tab-profiles">
+    <div class="section">
+      <label>Saved Profiles</label>
+      <div class="profiles-list" id="profilesList"></div>
+    </div>
+    <div class="info-box">
+      <strong>Tip:</strong> Each Chrome profile runs independently.<br>
+      Install in multiple profiles, each with different link & port.<br>
+      e.g. Profile 1 = port 10801, Profile 2 = port 10803
+    </div>
+  </div>
+
+  <div class="footer">V2Ray Proxy Manager v2.4</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
