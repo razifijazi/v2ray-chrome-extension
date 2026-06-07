@@ -1,16 +1,16 @@
 # V2Ray Proxy Manager v2.4
 
-Chrome extension untuk manage V2Ray proxy (VMess, VLESS, Trojan). Setiap Chrome profile bisa punya IP berbeda via server berbeda.
+Chrome extension to manage V2Ray proxy (VMess, VLESS, Trojan). Each Chrome profile can have a different IP via a different server.
 
 ## Features
 
-- ✅ Paste `vmess://`, `vless://`, `trojan://` langsung connect
-- ✅ Multi-profile: setiap Chrome profile = IP beda
-- ✅ SOCKS5 proxy lokal per profile
+- ✅ Paste `vmess://`, `vless://`, `trojan://` to connect instantly
+- ✅ Multi-profile: each Chrome profile = different IP
+- ✅ Local SOCKS5 proxy per profile
 - ✅ Auto-save profiles
-- ✅ 1 klik connect/disconnect
-- ✅ **Connect button** langsung dari Profiles tab
-- ✅ **Traffic monitor** (upload/download real-time)
+- ✅ 1-click connect/disconnect
+- ✅ **Connect button** directly from Profiles tab
+- ✅ **Traffic monitor** (real-time upload/download)
 - ✅ Auto-kill stale xray process (anti port conflict)
 - ✅ Self-signed TLS support (allowInsecure)
 
@@ -50,7 +50,7 @@ Chrome extension untuk manage V2Ray proxy (VMess, VLESS, Trojan). Setiap Chrome 
 
 ### 1. Download & Extract
 
-Download atau clone repo ini:
+Download or clone this repo:
 
 ```bash
 git clone https://github.com/razifijazi/v2ray-chrome-extension.git
@@ -59,52 +59,52 @@ cd v2ray-chrome-extension/v2.4
 
 ### 2. Run Setup
 
-Buka folder `native-host`, jalankan `setup.bat`:
+Open `native-host` folder, run `setup.bat`:
 
 ```bash
 cd native-host
 setup.bat
 ```
 
-Setup akan:
-- Auto-download `xray.exe` dari GitHub
+Setup will:
+- Auto-download `xray.exe` from GitHub
 - Register Chrome Native Messaging Host
-- Minta Extension ID (paste dari `chrome://extensions/`)
+- Ask for Extension ID (paste from `chrome://extensions/`)
 
-### 3. Load Extension di Chrome
+### 3. Load Extension in Chrome
 
-1. Buka `chrome://extensions/`
-2. Aktifkan **Developer mode** (kanan atas)
-3. Klik **Load unpacked**
-4. Pilih folder `v2.4`
-5. Copy Extension ID, paste ke `setup.bat`
+1. Open `chrome://extensions/`
+2. Enable **Developer mode** (top right)
+3. Click **Load unpacked**
+4. Select the `v2.4` folder
+5. Copy Extension ID, paste into `setup.bat`
 
-### 4. Pakai
+### 4. Use
 
-1. Klik icon extension di toolbar
-2. Paste link vmess/vless/trojan
+1. Click extension icon in toolbar
+2. Paste vmess/vless/trojan link
 3. Set port (default 10801)
-4. Klik **Connect**
+4. Click **Connect**
 
 ## Multi-Profile Setup
 
-Beda Chrome profile = beda IP. **Gunakan port berbeda untuk setiap profile!**
+Different Chrome profile = different IP. **Use a different port for each profile!**
 
-| Profile | Port  | Server        |
-|---------|-------|---------------|
-| 1       | 10801 | Server Jepang 🇯🇵 |
-| 2       | 10803 | Server US 🇺🇸    |
-| 3       | 10805 | Server SG 🇸🇬    |
-| 4       | 10807 | Server ID 🇮🇩    |
+| Profile | Port  | Server          |
+|---------|-------|-----------------|
+| 1       | 10801 | Japan Server 🇯🇵  |
+| 2       | 10803 | US Server 🇺🇸     |
+| 3       | 10805 | Singapore 🇸🇬     |
+| 4       | 10807 | Indonesia 🇮🇩     |
 
-> ⚠️ Jangan pakai port berurutan (10801, 10802) — port genap dipakai HTTP proxy internal.
+> ⚠️ Do not use consecutive ports (10801, 10802) — even ports are used by the internal HTTP proxy.
 
-### Cara Setup:
+### How to Setup:
 
-1. Buka Chrome → klik avatar kanan atas → **Add profile**
-2. Install extension di profile baru
-3. Ganti port ke `10803` (atau port lain yang belum dipakai)
-4. Paste link server, klik **Connect**
+1. Open Chrome → click avatar top right → **Add profile**
+2. Install extension in the new profile
+3. Change port to `10803` (or another unused port)
+4. Paste server link, click **Connect**
 
 ## File Structure
 
@@ -152,27 +152,27 @@ All Chrome traffic → V2Ray server → Internet
 ## Troubleshooting
 
 **"Native host not found"**
-- Jalankan `setup.bat` lagi
-- Pastikan Extension ID benar
+- Run `setup.bat` again
+- Make sure Extension ID is correct
 
 **"xray binary not found"**
-- Setup.bat akan auto-download
-- Atau download manual: https://github.com/XTLS/Xray-core/releases
-- Taruh `xray.exe` di `%LOCALAPPDATA%\V2RayProxy\`
+- setup.bat will auto-download
+- Or download manually: https://github.com/XTLS/Xray-core/releases
+- Place `xray.exe` in `%LOCALAPPDATA%\V2RayProxy\`
 
-**Connect tapi ga ada internet**
-- Cek server/port/uuid bener
-- Coba test di browser baru (incognito)
-- Cek log: `chrome://extensions/` → Service Worker → Console
-- Bisa juga cek debug log: `%LOCALAPPDATA%\V2RayProxy\debug.log`
+**Connected but no internet**
+- Check server/port/uuid are correct
+- Try in a new browser (incognito)
+- Check logs: `chrome://extensions/` → Service Worker → Console
+- Or check debug log: `%LOCALAPPDATA%\V2RayProxy\debug.log`
 
-**Port sudah dipakai (bind error)**
-- Pastikan pakai port beda untuk setiap Chrome profile
-- Kill xray manual: Task Manager → cari `xray.exe` → End task
+**Port already in use (bind error)**
+- Make sure each Chrome profile uses a different port
+- Kill xray manually: Task Manager → find `xray.exe` → End task
 
-**Traffic monitor ga jalan**
-- Pastikan xray sudah connect (tombol显示 Disconnect)
-- Traffic update setiap 1 detik
+**Traffic monitor not working**
+- Make sure xray is connected (button shows "Disconnect")
+- Traffic updates every 1 second
 
 ## Tech Stack
 
@@ -180,6 +180,10 @@ All Chrome traffic → V2Ray server → Internet
 - **Xray Core** — v25.12.8 (VMess, VLESS, Trojan)
 - **Python** — Native Messaging Host
 - **Protocols** — WebSocket, TLS, gRPC, H2, TCP
+
+## Credits
+
+Created by [razifijazi](https://github.com/razifijazi)
 
 ## License
 
